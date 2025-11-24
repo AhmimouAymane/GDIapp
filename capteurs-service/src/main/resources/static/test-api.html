@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test API - Service Capteurs</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            padding: 30px;
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+
+        .section {
+            margin-bottom: 40px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .section h2 {
+            color: #764ba2;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-right: 10px;
+            margin-top: 10px;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #764ba2;
+        }
+
+        button.danger {
+            background: #e74c3c;
+        }
+
+        button.danger:hover {
+            background: #c0392b;
+        }
+
+        button.success {
+            background: #27ae60;
+        }
+
+        button.success:hover {
+            background: #229954;
+        }
+
+        .response {
+            margin-top: 20px;
+            padding: 15px;
+            background: #2c3e50;
+            color: #ecf0f1;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .endpoint-group {
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+
+        .endpoint-group h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            background: #e0e0e0;
+            border: none;
+            border-radius: 5px 5px 0 0;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .tab.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Test API - Service Capteurs IoT</h1>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('locations')">📍 Locations</button>
+            <button class="tab" onclick="showTab('containers')">📦 Containers</button>
+            <button class="tab" onclick="showTab('sensors')">📡 Sensors</button>
+            <button class="tab" onclick="showTab('measurements')">📊 Measurements</button>
+        </div>
+
+        <!-- LOCATIONS TAB -->
+        <div id="locations" class="tab-content active">
+            <div class="section">
+                <h2>📍 Locations</h2>
+                
+                <div class="endpoint-group">
+                    <h3>Créer une Location</h3>
+                    <div class="form-group">
+                        <label>Latitude:</label>
+                        <input type="number" id="loc-lat" step="any" placeholder="48.8566">
+                    </div>
+                    <div class="form-group">
+                        <label>Longitude:</label>
+                        <input type="number" id="loc-lng" step="any" placeholder="2.3522">
+                    </div>
+                    <div class="form-group">
+                        <label>Adresse:</label>
+                        <input type="text" id="loc-address" placeholder="123 Rue Example">
+                    </div>
+                    <div class="form-group">
+                        <label>Ville:</label>
+                        <input type="text" id="loc-city" placeholder="Paris">
+                    </div>
+                    <div class="form-group">
+                        <label>Code Postal:</label>
+                        <input type="text" id="loc-postal" placeholder="75001">
+                    </div>
+                    <button class="success" onclick="createLocation()">Créer Location</button>
+                </div>
+
+                <div class="endpoint-group">
+                    <h3>Opérations</h3>
+                    <button onclick="getAllLocations()">📋 Toutes les Locations</button>
+                    <button onclick="getLocationById()">🔍 Get par ID</button>
+                    <input type="number" id="loc-id-get" placeholder="ID" style="width: 100px; display: inline-block;">
+                </div>
+
+                <div class="endpoint-group">
+                    <h3>Mettre à jour / Supprimer</h3>
+                    <div class="form-group">
+                        <label>ID:</label>
+                        <input type="number" id="loc-id-update" placeholder="ID">
+                    </div>
+                    <button onclick="updateLocation()">✏️ Mettre à jour</button>
+                    <button class="danger" onclick="deleteLocation()">🗑️ Supprimer</button>
+                </div>
+
+                <div id="location-response" class="response" style="display:none;"></div>
+            </div>
+        </div>
+
+        <!-- CONTAINERS TAB -->
+        <div id="containers" class="tab-content">
+            <div class="section">
+                <h2>📦 Containers</h2>
+                
+                <div class="endpoint-group">
+                    <h3>Créer un Container</h3>
+                    <div class="form-group">
+                        <label>Code Container:</label>
+                        <input type="text" id="cont-code" placeholder="CONT-001">
+                    </div>
+                    <div class="form-group">
+                        <label>Capacité (litres):</label>
+                        <input type="number" id="cont-capacity" step="any" placeholder="1000">
+                    </div>
+                    <div class="form-group">
+                        <label>Niveau Actuel (litres):</label>
+                        <input type="number" id="cont-level" step="any" placeholder="500">
+                    </div>
+                    <div class="form-group">
+                        <label>Type:</label>
+                        <select id="cont-type">
+                            <option value="ORGANIC">ORGANIC</option>
+                            <option value="RECYCLABLE">RECYCLABLE</option>
+                            <option value="GENERAL">GENERAL</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Location ID:</label>
+                        <input type="number" id="cont-location-id" placeholder="1">
+                    </div>
+                    <button class="success" onclick="createContainer()">Créer Container</button>
+                </div>
+
+                <div class="endpoint-group">
+                    <h3>Opérations</h3>
+                    <button onclick="getAllContainers()">📋 Tous les Containers</button>
+                    <button onclick="getFullContainers()">🟢 Containers Pleins</button>
+                    <button onclick="getContainersByType()">🔍 Par Type</button>
+                    <select id="cont-type-filter" style="width: 150px; display: inline-block;">
+                        <option value="ORGANIC">ORGANIC</option>
+                        <option value="RECYCLABLE">RECYCLABLE</option>
+                        <option value="GENERAL">GENERAL</option>
+                    </select>
+                </div>
+
+                <div class="endpoint-group">
+                    <h3>Mettre à jour / Supprimer</h3>
+                    <input type="number" id="cont-id" placeholder="ID" style="width: 100px;">
+                    <button onclick="getContainerById()">🔍 Get par ID</button>
+                    <button onclick="updateContainer()">✏️ Mettre à jour</button>
+                    <button class="danger" onclick="deleteContainer()">🗑️ Supprimer</button>
+                </div>
+
+                <div id="container-response" class="response" style="display:none;"></div>
+            </div>
+        </div>
+
+        <!-- SENSORS TAB -->
+        <div id="sensors" class="tab-content">
+            <div class="section">
+                <h2>📡 Sensors</h2>
+                
+                <div class="endpoint-group">
+                    <h3>Créer un Sensor</h3>
+                    <div class="form-group">
+                        <label>Code Sensor:</label>
+                        <input type="text" id="sens-code" placeholder="SENS-001">
+                    </div>
+                    <div class="form-group">
+                        <label>Type:</label>
+                        <select id="sens-type">
+                            <option value="ULTRASONIC">ULTRASONIC</option>
+                            <option value="WEIGHT">WEIGHT</option>
+                            <option value="INFRARED">INFRARED</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Actif:</label>
+                        <select id="sens-active">
+                            <option value="true">Oui</option>
+                            <option value="false">Non</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Fabricant:</label>
+                        <input type="text" id="sens-manufacturer" placeholder="Siemens">
+                    </div>
+                    <div class="form-group">
+                        <label>Modèle:</label>
+                        <input type="text" id="sens-model" placeholder="S7-1200">
+                    </div>
+                    <div class="form-group">
+                        <label>Niveau Batterie (%):</label>
+                        <input type="number" id="sens-battery" min="0" max="100" placeholder="85">
+                    </div>
+                    <div class="form-group">
+                        <label>Container ID (optionnel):</label>
+                        <input type="number" id="sens-container-id" placeholder="1">
+                    </div>
+                    <button class="success" onclick="createSensor()">Créer Sensor</button>
+                </div>
+
+                <div class="endpoint-group">
+                    <h3>Opérations</h3>
+                    <button onclick="getAllSensors()">📋 Tous les Sensors</button>
+                    <button onclick="getActiveSensors()">✅ Sensors Actifs</button>
+                    <button onclick="getSensorsByType()">🔍 Par Type</button>
+                    <select id="sens-type-filter" style="width: 150px; display: inline-block;">
+                        <option value="ULTRASONIC">ULTRASONIC</option>
+                        <option value="WEIGHT">WEIGHT</option>
+                        <option value="INFRARED">INFRARED</option>
+                    </select>
+                </div>
+
+                <div class="endpoint-group">
+                    <h3>Mettre à jour / Supprimer</h3>
+                    <input type="number" id="sens-id" placeholder="ID" style="width: 100px;">
+                    <button onclick="getSensorById()">🔍 Get par ID</button>
+                    <button onclick="updateSensor()">✏️ Mettre à jour</button>
+                    <button class="danger" onclick="deleteSensor()">🗑️ Supprimer</button>
+                </div>
+
+                <div id="sensor-response" class="response" style="display:none;"></div>
+            </div>
+        </div>
+
+        <!-- MEASUREMENTS TAB -->
+        <div id="measurements" class="tab-content">
+            <div class="section">
+                <h2>📊 Measurements</h2>
+                
+                <div class="endpoint-group">
+                    <h3>Créer une Measurement</h3>
+                    <div class="form-group">
+                        <label>Sensor ID:</label>
+                        <input type="number" id="meas-sensor-id" placeholder="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Container ID:</label>
+                        <input type="number" id="meas-container-id" placeholder="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Niveau Remplissage (litres):</label>
+                        <input type="number" id="meas-fill-level" step="any" placeholder="750">
+                    </div>
+                    <div class="form-group">
+                        <label>Pourcentage Remplissage:</label>
+                        <input type="number" id="meas-fill-percent" step="any" placeholder="75.0" min="0" max="100">
+                    </div>
+                    <div class="form-group">
+                        <label>Température (°C):</label>
+                        <input type="number" id="meas-temperature" step="any" placeholder="20.5">
+                    </div>
+                    <button class="success" onclick="createMeasurement()">Créer Measurement</button>
+                </div>
+
+                <div class="endpoint-group">
+                    <h3>Opérations</h3>
+                    <button onclick="getAllMeasurements()">📋 Toutes les Measurements</button>
+                    <button onclick="getMeasurementsBySensor()">🔍 Par Sensor ID</button>
+                    <input type="number" id="meas-sensor-filter" placeholder="Sensor ID" style="width: 120px; display: inline-block;">
+                    <button onclick="getMeasurementsByContainer()">🔍 Par Container ID</button>
+                    <input type="number" id="meas-container-filter" placeholder="Container ID" style="width: 120px; display: inline-block;">
+                </div>
+
+                <div class="endpoint-group">
+                    <h3>Dernières Measurements</h3>
+                    <button onclick="getLatestByContainer()">📊 Dernière par Container</button>
+                    <input type="number" id="meas-latest-container" placeholder="Container ID" style="width: 120px; display: inline-block;">
+                    <button onclick="getLatestBySensor()">📊 Dernière par Sensor</button>
+                    <input type="number" id="meas-latest-sensor" placeholder="Sensor ID" style="width: 120px; display: inline-block;">
+                </div>
+
+                <div class="endpoint-group">
+                    <h3>Mettre à jour / Supprimer</h3>
+                    <input type="number" id="meas-id" placeholder="ID" style="width: 100px;">
+                    <button onclick="getMeasurementById()">🔍 Get par ID</button>
+                    <button onclick="updateMeasurement()">✏️ Mettre à jour</button>
+                    <button class="danger" onclick="deleteMeasurement()">🗑️ Supprimer</button>
+                </div>
+
+                <div id="measurement-response" class="response" style="display:none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8080/api';
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        function showResponse(elementId, data, status = 'success') {
+            const responseDiv = document.getElementById(elementId);
+            responseDiv.style.display = 'block';
+            responseDiv.style.color = status === 'error' ? '#e74c3c' : '#ecf0f1';
+            responseDiv.textContent = JSON.stringify(data, null, 2);
+        }
+
+        // LOCATIONS
+        async function createLocation() {
+            try {
+                const response = await fetch(`${API_BASE}/locations`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        latitude: parseFloat(document.getElementById('loc-lat').value),
+                        longitude: parseFloat(document.getElementById('loc-lng').value),
+                        address: document.getElementById('loc-address').value,
+                        city: document.getElementById('loc-city').value,
+                        postalCode: document.getElementById('loc-postal').value
+                    })
+                });
+                const data = await response.json();
+                showResponse('location-response', data, response.ok ? 'success' : 'error');
+            } catch (error) {
+                showResponse('location-response', { error: error.message }, 'error');
+            }
+        }
+
+        async function getAllLocations() {
+            try {
+                const response = await fetch(`${API_BASE}/locations`);
+                const data = await response.json();
+                showResponse('location-response', data);
+            } catch (error) {
+                showResponse('location-response', { error: error.message }, 'error');
+            }
+        }
+
+        async function getLocationById() {
+            const id = document.getElementById('loc-id-get').value;
+            if (!id) return alert('Veuillez entrer un ID');
+            try {
+                const response = await fetch(`${API_BASE}/locations/${id}`);
+                const data = await response.json();
+                showResponse('location-response', data, response.ok ? 'success' : 'error');
+            } catch (error) {
+                showResponse('location-response', { error: error.message }, 'error');
+            }
+        }
+
+        async function updateLocation() {
+            const id = document.getElementById('loc-id-update').value;
+            if (!id) return alert('Veuillez entrer un ID');
+            try {
+                const response = await fetch(`${API_BASE}/locations/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        latitude: parseFloat(document.getElementById('loc-lat').value) || null,
+                        longitude: parseFloat(document.getElementById('loc-lng').value) || null,
+                        address: document.getElementById('loc-address').value || null,
+                        city: document.getElementById('loc-city').value || null,
+                        postalCode: document.getElementById('loc-postal').value || null
+                    })
+                });
+                const data = await response.json();
+                showResponse('location-response', data, response.ok ? 'success' : 'error');
+            } catch (error) {
+                showResponse('location-response', { error: error.message }, 'error');
+            }
+        }
+
+        async function deleteLocation() {
+            const id = document.getElementById('loc-id-update').value;
+            if (!id) return alert('Veuillez entrer un ID');
+            if (!confirm('Êtes-vous sûr de vouloir supprimer cette location ?')) return;
+            try {
+                const response = await fetch(`${API_BASE}/locations/${id}`, { method: 'DELETE' });
+                showResponse('location-response', { 
+                    status: response.status, 
+                    message: response.ok ? 'Location supprimée avec succès' : 'Erreur lors de la suppression' 
+                }, response.ok ? 'success' : 'error');
+            } catch (error) {
+                showResponse('location-response', { error: error.message }, 'error');
+            }
+        }
+
+        // CONTAINERS
+        async function createContainer() {
+            try {
+                const response = await fetch(`${API_BASE}/containers`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        containerCode: document.getElementById('cont-code').value,
+                        capacity: parseFloat(document.getElementById('cont-capacity').value),
+                        currentLevel: parseFloat(document.getElementById('cont-level').value),
+                        containerType: document.getElementById('cont-type').value,
+                        locationId: parseInt(document.getElementById('cont-location-id').value)
+                    })
+                });
+                const data = await response.json();
+                showResponse('container-response', data, response.ok ? 'success' : 'error');
+            } catch (error) {
+                showResponse('container-response', { error: error.message }, 'error');
+            }
+        }
+
+        async function getAllContainers() {
+            try {
+                const response = await fetch(`${API_BASE}/containers`);
+                const data = await response.json();
+                showResponse('container-response', data);
+            } catch (error) {
+                showResponse('container-response', { error: error.message }, 'error');
+            }
+        }
+
+        async function getContainerById() {
+            const id = document.getElementById('cont-id').value;
+            if (!id) return alert('Veuillez entrer un ID');
+            try {
+                const response = await fetch(`${API_BASE}/containers/${id}`);
+                const data = await response.json();
+                showResponse('container-response', data, response.ok ? 'success' : 'error');
+            } catch (error) {
+                showResponse('container-response', { error: error.message }, 'error');
+            }
+        }
+
+        async function getFullContainers() {
+            try {
+                const response = await fetch(`${API_BASE}/containers/full`);
+                const data = await response.json();
+                showResponse('container-response', data);
+            } catch (error) {
+                showResponse('container-response', { error: error.message }, 'error');
+            }
+        }
+
+        async function getContainersByType() {
+            const type = document.getElementById('cont-type-filter').value;
+            try {
+                const response = await fetch(`${API_BASE}/containers/type/${type}`);
+                const data = await response.json();
+                showResponse('container-response', data);
+            } catch (error) {
+                showResponse('container-response', { error: error.message }, 'error');
+            }
+        }
+
+        async function updateContainer() {
+            const id = document.getElementById('cont-id').value;
+            if (!id) return alert('Veuillez entrer un ID');
+            try {
+                const response = await fetch(`${API_BASE}/containers/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        containerCode: document.getElementById('cont-code').value || null,
+                        capacity: document.getElementById('cont-capacity').value ? parseFloat(document.getElementById('cont-capacity').value) : null,
+                        currentLevel: document.getElementById('cont-level').value ? parseFloat(document.getElementById('cont-level').value) : null,
+                        containerType: document.getElementById('cont-type').value || null,
+                        locationId: document.getElementById('cont-location-id').value ? parseInt(document.getElementById('cont-location-id').value) : null
+                    })
+                });
+                const data = await response.json();
+                showResponse('container-response', data, response.ok ? 'success' : 'error');
+            } catch (error) {
+                showResponse('container-response', { error: error.message }, 'error');
+            }
+        }
+
+        async function deleteContainer() {
+            const id = document.getElementById('cont-id').value;
+            if (!id) return alert('Veuillez entrer un ID');
+            if (!confirm('Êtes-vous sûr de vouloir supprimer ce container ?')) return;
+            try {
+                const response = await fetch(`${API_BASE}/containers/${id}`, { method: 'DELETE' });
+                showResponse('container-response', { 
+                    status: response.status, 
+                    message: response.ok ? 'Container supprimé avec succès' : 'Erreur lors de la suppression' 
+                }, response.ok ? 'success' : 'error');
+            } catch (error) {
+                showResponse('container-response', { error: error.message }, 'error');
+            }
+        }
+
+        // SENSORS
+        async function createSensor() {
+            try {
+                const response = await fetch(`${API_BASE}/sensors`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        sensorCode: document.getElementById('sens-code').value,
+                        sensorType: document.getElementById('sens-type').value,
+                        isActive: document.getElementById('sens-active').value === 'true',
+                        manufacturer: document.getElementById('sens-manufacturer').value || null,
+                        model: document.getElementById('sens-model').value || null,
+                        batteryLevel: document.getElementById('sens-battery').value ? parseInt(document.getElementById('sens-battery').value) : null,
+                        containerId: document.getElementById('sens-container-id').value ? parseInt(document.getElementById('sens-container-id').value) : null
+                    })
+                });
+                const data = await response.json();
+                showResponse('sensor-response', data, response.ok ? 'success' : 'error');
+            } catch (error) {
+                showResponse('sensor-response', { error: error.message }, 'error');
+            }
+        }
+
+        async function getAllSensors() {
+            try {
+                const response = await fetch(`${API_BASE}/sensors`);
+                const data = await response.json();
+                showResponse('sensor-response', data);
+            } catch (error) {
+                showResponse('sensor-response', { error: error.message }, 'error');
+            }
+        }
+
+        async function getSensorById() {
+            const id = document.getElementById('sens-id').value;
+            if (!id) return alert('Veuillez entrer un ID');
+            try {
+                const response = await fetch(`${API_BASE}/sensors/${id}`);
+                const data = await response.json();
+                showResponse('sensor-response', data, response.ok ? 'success' : 'error');
+            } catch (error) {
+                showResponse('sensor-response', { error: error.message }, 'error');
+            }
+        }
+
+        async function getActiveSensors() {
+            try {
+                const response = await fetch(`${API_BASE}/sensors/active`);
+                const data = await response.json();
+                showResponse('sensor-response', data);
+            } catch (error) {
+                showResponse('sensor-response', { error: error.message }, 'error');
+            }
+        }
+
+        async function getSensorsByType() {
+            const type = document.getElementById('sens-type-filter').value;
+            try {
+                const response = await fetch(`${API_BASE}/sensors/type/${type}`);
+                const data = await response.json();
+                showResponse('sensor-response', data);
+            } catch (error) {
+                showResponse('sensor-response', { error: error.message }, 'error');
+            }
+        }
+
+        async function updateSensor() {
+            const id = document.getElementById('sens-id').value;
+            if (!id) return alert('Veuillez entrer un ID');
+            try {
+                const response = await fetch(`${API_BASE}/sensors/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        sensorCode: document.getElementById('sens-code').value || null,
+                        sensorType: document.getElementById('sens-type').value || null,
+                        isActive: document.getElementById('sens-active').value === 'true',
+                        manufacturer: document.getElementById('sens-manufacturer').value || null,
+                        model: document.getElementById('sens-model').value || null,
+                        batteryLevel: document.getElementById('sens-battery').value ? parseInt(document.getElementById('sens-battery').value) : null,
+                        containerId: document.getElementById('sens-container-id').value ? parseInt(document.getElementById('sens-container-id').value) : null
+                    })
+                });
+                const data = await response.json();
+                showResponse('sensor-response', data, response.ok ? 'success' : 'error');
+            } catch (error) {
+                showResponse('sensor-response', { error: error.message }, 'error');
+            }
+        }
+
+        async function deleteSensor() {
+            const id = document.getElementById('sens-id').value;
+            if (!id) return alert('Veuillez entrer un ID');
+            if (!confirm('Êtes-vous sûr de vouloir supprimer ce sensor ?')) return;
+            try {
+                const response = await fetch(`${API_BASE}/sensors/${id}`, { method: 'DELETE' });
+                showResponse('sensor-response', { 
+                    status: response.status, 
+                    message: response.ok ? 'Sensor supprimé avec succès' : 'Erreur lors de la suppression' 
+                }, response.ok ? 'success' : 'error');
+            } catch (error) {
+                showResponse('sensor-response', { error: error.message }, 'error');
+            }
+        }
+
+        // MEASUREMENTS
+        async function createMeasurement() {
+            try {
+                const response = await fetch(`${API_BASE}/measurements`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        sensorId: parseInt(document.getElementById('meas-sensor-id').value),
+                        containerId: parseInt(document.getElementById('meas-container-id').value),
+                        fillLevel: parseFloat(document.getElementById('meas-fill-level').value),
+                        fillPercentage: parseFloat(document.getElementById('meas-fill-percent').value),
+                        temperature: parseFloat(document.getElementById('meas-temperature').value)
+                    })
+                });
+                const data = await response.json();
+                showResponse('measurement-response', data, response.ok ? 'success' : 'error');
+            } catch (error) {
+                showResponse('measurement-response', { error: error.message }, 'error');
+            }
+        }
+
+        async function getAllMeasurements() {
+            try {
+                const response = await fetch(`${API_BASE}/measurements`);
+                const data = await response.json();
+                showResponse('measurement-response', data);
+            } catch (error) {
+                showResponse('measurement-response', { error: error.message }, 'error');
+            }
+        }
+
+        async function getMeasurementById() {
+            const id = document.getElementById('meas-id').value;
+            if (!id) return alert('Veuillez entrer un ID');
+            try {
+                const response = await fetch(`${API_BASE}/measurements/${id}`);
+                const data = await response.json();
+                showResponse('measurement-response', data, response.ok ? 'success' : 'error');
+            } catch (error) {
+                showResponse('measurement-response', { error: error.message }, 'error');
+            }
+        }
+
+        async function getMeasurementsBySensor() {
+            const sensorId = document.getElementById('meas-sensor-filter').value;
+            if (!sensorId) return alert('Veuillez entrer un Sensor ID');
+            try {
+                const response = await fetch(`${API_BASE}/measurements/sensor/${sensorId}`);
+                const data = await response.json();
+                showResponse('measurement-response', data);
+            } catch (error) {
+                showResponse('measurement-response', { error: error.message }, 'error');
+            }
+        }
+
+        async function getMeasurementsByContainer() {
+            const containerId = document.getElementById('meas-container-filter').value;
+            if (!containerId) return alert('Veuillez entrer un Container ID');
+            try {
+                const response = await fetch(`${API_BASE}/measurements/container/${containerId}`);
+                const data = await response.json();
+                showResponse('measurement-response', data);
+            } catch (error) {
+                showResponse('measurement-response', { error: error.message }, 'error');
+            }
+        }
+
+        async function getLatestByContainer() {
+            const containerId = document.getElementById('meas-latest-container').value;
+            if (!containerId) return alert('Veuillez entrer un Container ID');
+            try {
+                const response = await fetch(`${API_BASE}/measurements/container/${containerId}/latest`);
+                const data = await response.json();
+                showResponse('measurement-response', data, response.ok ? 'success' : 'error');
+            } catch (error) {
+                showResponse('measurement-response', { error: error.message }, 'error');
+            }
+        }
+
+        async function getLatestBySensor() {
+            const sensorId = document.getElementById('meas-latest-sensor').value;
+            if (!sensorId) return alert('Veuillez entrer un Sensor ID');
+            try {
+                const response = await fetch(`${API_BASE}/measurements/sensor/${sensorId}/latest`);
+                const data = await response.json();
+                showResponse('measurement-response', data, response.ok ? 'success' : 'error');
+            } catch (error) {
+                showResponse('measurement-response', { error: error.message }, 'error');
+            }
+        }
+
+        async function updateMeasurement() {
+            const id = document.getElementById('meas-id').value;
+            if (!id) return alert('Veuillez entrer un ID');
+            try {
+                const response = await fetch(`${API_BASE}/measurements/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        sensorId: document.getElementById('meas-sensor-id').value ? parseInt(document.getElementById('meas-sensor-id').value) : null,
+                        containerId: document.getElementById('meas-container-id').value ? parseInt(document.getElementById('meas-container-id').value) : null,
+                        fillLevel: document.getElementById('meas-fill-level').value ? parseFloat(document.getElementById('meas-fill-level').value) : null,
+                        fillPercentage: document.getElementById('meas-fill-percent').value ? parseFloat(document.getElementById('meas-fill-percent').value) : null,
+                        temperature: document.getElementById('meas-temperature').value ? parseFloat(document.getElementById('meas-temperature').value) : null
+                    })
+                });
+                const data = await response.json();
+                showResponse('measurement-response', data, response.ok ? 'success' : 'error');
+            } catch (error) {
+                showResponse('measurement-response', { error: error.message }, 'error');
+            }
+        }
+
+        async function deleteMeasurement() {
+            const id = document.getElementById('meas-id').value;
+            if (!id) return alert('Veuillez entrer un ID');
+            if (!confirm('Êtes-vous sûr de vouloir supprimer cette measurement ?')) return;
+            try {
+                const response = await fetch(`${API_BASE}/measurements/${id}`, { method: 'DELETE' });
+                showResponse('measurement-response', { 
+                    status: response.status, 
+                    message: response.ok ? 'Measurement supprimée avec succès' : 'Erreur lors de la suppression' 
+                }, response.ok ? 'success' : 'error');
+            } catch (error) {
+                showResponse('measurement-response', { error: error.message }, 'error');
+            }
+        }
+    </script>
+</body>
+</html>
+
